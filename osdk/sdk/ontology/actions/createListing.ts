@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace createListing {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     closedAt: {
       displayName: 'ClosedAt';
       multiplicity: false;
@@ -22,12 +28,6 @@ export namespace createListing {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    currencyCode: {
-      displayName: 'CurrencyCode';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     description: {
       displayName: 'Description';
@@ -59,10 +59,22 @@ export namespace createListing {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     priceMicros: {
       displayName: 'PriceMicros';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     status: {
@@ -92,14 +104,14 @@ export namespace createListing {
   };
 
   /**
-   * Publish a new listing record to the AT PDS catalogue with open status.
+   * Creates a new listing record with initial open status and validates seller ownership.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly closedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly currencyCode?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly description: ActionParam.PrimitiveType<'string'>;
 
@@ -111,7 +123,11 @@ export namespace createListing {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly priceMicros: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly status?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -125,7 +141,7 @@ export namespace createListing {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Publish a new listing record to the AT PDS catalogue with open status.
+     * Creates a new listing record with initial open status and validates seller ownership.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: createListing.Params,
@@ -140,21 +156,23 @@ export namespace createListing {
 }
 
 /**
- * Publish a new listing record to the AT PDS catalogue with open status.
+ * Creates a new listing record with initial open status and validates seller ownership.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [closedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [currencyCode]
  * @param {ActionParam.PrimitiveType<"string">} description
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} priceMicros
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} [status]
  * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -163,7 +181,7 @@ export namespace createListing {
 export interface createListing extends ActionDefinition<createListing.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'createListing';
-    description: 'Publish a new listing record to the AT PDS catalogue with open status.';
+    description: 'Creates a new listing record with initial open status and validates seller ownership.';
     displayName: 'Create Listing';
     modifiedEntities: {
       Listing: {

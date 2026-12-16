@@ -2,7 +2,7 @@
   "actionTypes": {
     "close-listing": {
       "apiName": "close-listing",
-      "description": "Transition a listing from open to closed, preventing further bids.",
+      "description": "Closes an open listing, preventing further bids and marking it as closed.",
       "displayName": "Close Listing",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "closedAt": {
           "dataType": {
             "type": "timestamp"
@@ -27,15 +36,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "currencyCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CurrencyCode",
-          "required": false,
           "typeClasses": []
         },
         "description": {
@@ -127,6 +127,15 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "priceMicros": {
           "dataType": {
             "type": "string"
@@ -134,6 +143,15 @@
           "description": "",
           "displayName": "PriceMicros",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "status": {
@@ -178,7 +196,7 @@
     },
     "compute-coverage": {
       "apiName": "compute-coverage",
-      "description": "Generate a coverage snapshot aggregating listing and bid counts.",
+      "description": "Computes aggregate coverage statistics across all listings and bids in the catalogue.",
       "displayName": "Compute Coverage",
       "operations": [
         {
@@ -187,6 +205,33 @@
         }
       ],
       "parameters": {
+        "averagePriceMicros": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AveragePriceMicros",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "computedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ComputedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -276,6 +321,15 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "openListings": {
           "dataType": {
             "type": "integer"
@@ -285,21 +339,21 @@
           "required": true,
           "typeClasses": []
         },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "resolvedBids": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
           "displayName": "ResolvedBids",
-          "required": false,
-          "typeClasses": []
-        },
-        "snapshotAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "SnapshotAt",
           "required": false,
           "typeClasses": []
         },
@@ -345,7 +399,7 @@
     },
     "create-bid": {
       "apiName": "create-bid",
-      "description": "Place a bid against an open listing, enforcing FK constraint to open status.",
+      "description": "Places a new bid on an open listing, enforcing foreign-key integrity to the listing.",
       "displayName": "Create Bid",
       "operations": [
         {
@@ -363,13 +417,13 @@
           "required": true,
           "typeClasses": []
         },
-        "bidderDid": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BidderDid",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -461,12 +515,30 @@
             }
           }
         },
-        "listingRef": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ListingRef",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resolvedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ResolvedAt",
           "required": true,
           "typeClasses": []
         },
@@ -476,7 +548,7 @@
           },
           "description": "",
           "displayName": "Status",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -503,7 +575,7 @@
     },
     "create-listing": {
       "apiName": "create-listing",
-      "description": "Publish a new listing record to the AT PDS catalogue with open status.",
+      "description": "Creates a new listing record with initial open status and validates seller ownership.",
       "displayName": "Create Listing",
       "operations": [
         {
@@ -512,6 +584,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "closedAt": {
           "dataType": {
             "type": "timestamp"
@@ -528,15 +609,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "currencyCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CurrencyCode",
-          "required": false,
           "typeClasses": []
         },
         "description": {
@@ -628,6 +700,15 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "priceMicros": {
           "dataType": {
             "type": "string"
@@ -635,6 +716,15 @@
           "description": "",
           "displayName": "PriceMicros",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "status": {
@@ -679,7 +769,7 @@
     },
     "resolve-bid": {
       "apiName": "resolve-bid",
-      "description": "Accept or reject a pending bid, updating listing status accordingly.",
+      "description": "Resolves a pending bid as accepted or rejected, updating the listing status accordingly.",
       "displayName": "Resolve Bid",
       "operations": [
         {
@@ -697,13 +787,13 @@
           "required": true,
           "typeClasses": []
         },
-        "bidderDid": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BidderDid",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -795,12 +885,30 @@
             }
           }
         },
-        "listingRef": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ListingRef",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resolvedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ResolvedAt",
           "required": true,
           "typeClasses": []
         },
@@ -810,7 +918,7 @@
           },
           "description": "",
           "displayName": "Status",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -838,117 +946,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-fleamarket under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "Bid": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,20 +1057,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "listing",
-          "cardinality": "ONE",
-          "displayName": "listing",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Listing.listing-has-bid.Bid",
+          "apiName": "listingRecord",
+          "cardinality": "MANY",
+          "displayName": "listingRecord",
+          "linkTypeRid": "ri.Bid.bid-on-listing.Listing",
           "objectTypeApiName": "Listing",
           "status": "ACTIVE"
         },
         {
-          "apiName": "bidder",
+          "apiName": "bids",
           "cardinality": "ONE",
-          "displayName": "bidder",
+          "displayName": "bids",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Bidder.bidder-places-bid.Bid",
+          "linkTypeRid": "ri.Bidder.bid-by-bidder.Bid",
           "objectTypeApiName": "Bidder",
           "status": "ACTIVE"
         }
@@ -979,7 +1078,7 @@
         "aliases": [],
         "apiName": "Bid",
         "datasources": [],
-        "description": "An offer (nyuusha) placed against an open listing, stored as an AT PDS record with FK to listing.",
+        "description": "A bid record placed by a bidder on an open listing.",
         "displayName": "Bid",
         "icon": {
           "color": "#2D72D2",
@@ -1001,12 +1100,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "bidderDid": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BidderDid",
-            "rid": "ri.Bid.bidderDid",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Bid.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1073,12 +1172,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "listingRef": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ListingRef",
-            "rid": "ri.Bid.listingRef",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Bid.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Bid.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resolvedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ResolvedAt",
+            "rid": "ri.Bid.resolvedAt",
             "status": {
               "type": "active"
             },
@@ -1131,7 +1254,7 @@
     "Bidder": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1140,10 +1263,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "placedBids",
+          "apiName": "bidderRecord",
           "cardinality": "MANY",
-          "displayName": "placedBids",
-          "linkTypeRid": "ri.Bidder.bidder-places-bid.Bid",
+          "displayName": "bidderRecord",
+          "linkTypeRid": "ri.Bidder.bid-by-bidder.Bid",
           "objectTypeApiName": "Bid",
           "status": "ACTIVE"
         }
@@ -1152,7 +1275,7 @@
         "aliases": [],
         "apiName": "Bidder",
         "datasources": [],
-        "description": "A party who places bids on open listings.",
+        "description": "A registered bidder who places bids on listings.",
         "displayName": "Bidder",
         "icon": {
           "color": "#2D72D2",
@@ -1162,6 +1285,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "active": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Active",
+            "rid": "ri.Bidder.active",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Bidder.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1246,12 +1393,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Bidder.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "registeredAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "RegisteredAt",
             "rid": "ri.Bidder.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Bidder.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1292,7 +1463,7 @@
     "CatalogueCoverage": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1301,10 +1472,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "cataloguedListings",
+          "apiName": "coverageRecord",
           "cardinality": "MANY",
-          "displayName": "cataloguedListings",
-          "linkTypeRid": "ri.CatalogueCoverage.catalogue-contains-listing.Listing",
+          "displayName": "coverageRecord",
+          "linkTypeRid": "ri.CatalogueCoverage.coverage-of-catalogue.Listing",
           "objectTypeApiName": "Listing",
           "status": "ACTIVE"
         }
@@ -1313,7 +1484,7 @@
         "aliases": [],
         "apiName": "CatalogueCoverage",
         "datasources": [],
-        "description": "Aggregated statistics snapshot of the public catalogue computed by the coverage function.",
+        "description": "Aggregated coverage statistics computed across listings and bids.",
         "displayName": "Catalogue Coverage",
         "icon": {
           "color": "#2D72D2",
@@ -1323,6 +1494,42 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "averagePriceMicros": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AveragePriceMicros",
+            "rid": "ri.CatalogueCoverage.averagePriceMicros",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CatalogueCoverage.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "computedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ComputedAt",
+            "rid": "ri.CatalogueCoverage.computedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1383,6 +1590,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CatalogueCoverage.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "openListings": {
             "dataType": {
               "type": "integer"
@@ -1395,24 +1614,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "resolvedBids": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ResolvedBids",
-            "rid": "ri.CatalogueCoverage.resolvedBids",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CatalogueCoverage.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "snapshotAt": {
+          "resolvedBids": {
             "dataType": {
-              "type": "timestamp"
+              "type": "integer"
             },
-            "displayName": "SnapshotAt",
-            "rid": "ri.CatalogueCoverage.snapshotAt",
+            "displayName": "ResolvedBids",
+            "rid": "ri.CatalogueCoverage.resolvedBids",
             "status": {
               "type": "active"
             },
@@ -1477,7 +1696,7 @@
     "Listing": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1486,29 +1705,48 @@
       },
       "linkTypes": [
         {
-          "apiName": "bids",
-          "cardinality": "MANY",
-          "displayName": "bids",
-          "linkTypeRid": "ri.Listing.listing-has-bid.Bid",
-          "objectTypeApiName": "Bid",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "seller",
+          "apiName": "listings",
           "cardinality": "ONE",
-          "displayName": "seller",
+          "displayName": "listings",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Seller.seller-publishes-listing.Listing",
+          "linkTypeRid": "ri.Seller.listing-by-seller.Listing",
           "objectTypeApiName": "Seller",
           "status": "ACTIVE"
         },
         {
-          "apiName": "coverageSnapshot",
+          "apiName": "bids",
           "cardinality": "ONE",
-          "displayName": "coverageSnapshot",
+          "displayName": "bids",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CatalogueCoverage.catalogue-contains-listing.Listing",
+          "linkTypeRid": "ri.Bid.bid-on-listing.Listing",
+          "objectTypeApiName": "Bid",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "listingsRef4",
+          "cardinality": "ONE",
+          "displayName": "listingsRef4",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CatalogueCoverage.coverage-of-catalogue.Listing",
           "objectTypeApiName": "CatalogueCoverage",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.fleamarket-c2c-catalogue-to-repository-anchor.Listing",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.fleamarket-c2c-catalogue-to-canonical-parent.Listing",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1516,7 +1754,7 @@
         "aliases": [],
         "apiName": "Listing",
         "datasources": [],
-        "description": "A C2C flea-market listing (shuppin) published as an AT PDS record with decimal-string pricing in micros.",
+        "description": "A C2C flea-market listing record representing an item offered for sale or auction.",
         "displayName": "Listing",
         "icon": {
           "color": "#2D72D2",
@@ -1526,6 +1764,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Listing.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "closedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1544,18 +1794,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.Listing.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "currencyCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CurrencyCode",
-            "rid": "ri.Listing.currencyCode",
             "status": {
               "type": "active"
             },
@@ -1622,12 +1860,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Listing.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "priceMicros": {
             "dataType": {
               "type": "string"
             },
             "displayName": "PriceMicros",
             "rid": "ri.Listing.priceMicros",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Listing.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1692,7 +1954,7 @@
     "Seller": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1701,10 +1963,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "listings",
+          "apiName": "sellerRecord",
           "cardinality": "MANY",
-          "displayName": "listings",
-          "linkTypeRid": "ri.Seller.seller-publishes-listing.Listing",
+          "displayName": "sellerRecord",
+          "linkTypeRid": "ri.Seller.listing-by-seller.Listing",
           "objectTypeApiName": "Listing",
           "status": "ACTIVE"
         }
@@ -1713,7 +1975,7 @@
         "aliases": [],
         "apiName": "Seller",
         "datasources": [],
-        "description": "A party who publishes listings on the flea-market catalogue.",
+        "description": "A registered seller who creates listings on the flea-market catalogue.",
         "displayName": "Seller",
         "icon": {
           "color": "#2D72D2",
@@ -1723,6 +1985,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "active": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Active",
+            "rid": "ri.Seller.active",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Seller.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1807,12 +2093,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "joinedAt": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Seller.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "JoinedAt",
-            "rid": "ri.Seller.joinedAt",
+            "displayName": "RegisteredAt",
+            "rid": "ri.Seller.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Seller.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1842,18 +2152,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "verified": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "Verified",
-            "rid": "ri.Seller.verified",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.Seller",
@@ -1861,54 +2159,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "fleamarketC2cCatalogueGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "fleamarketC2cCatalogueGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.fleamarket-c2c-catalogue-to-repository-anchor.Listing",
+          "objectTypeApiName": "Listing",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "fleamarketC2cCatalogueDomainItems",
+          "cardinality": "MANY",
+          "displayName": "fleamarketC2cCatalogueDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.fleamarket-c2c-catalogue-to-canonical-parent.Listing",
+          "objectTypeApiName": "Listing",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiFleamarket",
-    "description": "C2C flea-market ontology modelling listings, bids, sellers, and catalogue coverage as governed AT PDS records.",
-    "displayName": "FleaMarket Public Catalogue",
+    "description": "Ontology for a C2C flea-market public catalogue managing listings, bids, sellers, bidders, and coverage aggregation with governed execution modes.",
+    "displayName": "Flea Market C2C Catalogue",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-fleamarket-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

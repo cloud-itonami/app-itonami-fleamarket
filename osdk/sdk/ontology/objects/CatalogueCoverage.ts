@@ -17,24 +17,46 @@ import type {
 
 export namespace CatalogueCoverage {
   export type PropertyKeys =
+    | 'averagePriceMicros'
+    | 'canonicalTargetId'
+    | 'computedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
     | 'openListings'
+    | 'repositoryAnchorId'
     | 'resolvedBids'
-    | 'snapshotAt'
     | 'totalBids'
     | 'totalListings'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly cataloguedListings: Listing.ObjectSet;
+    readonly coverageRecord: Listing.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AveragePriceMicros'
+     */
+    readonly averagePriceMicros: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComputedAt'
+     */
+    readonly computedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -68,21 +90,27 @@ export namespace CatalogueCoverage {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'OpenListings'
      */
     readonly openListings: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResolvedBids'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly resolvedBids: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotAt'
+     *   display name: 'ResolvedBids'
      */
-    readonly snapshotAt: $PropType['timestamp'] | undefined;
+    readonly resolvedBids: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface CatalogueCoverage extends $ObjectTypeDefinition {
     strictProps: CatalogueCoverage.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CatalogueCoverage';
-    description: 'Aggregated statistics snapshot of the public catalogue computed by the coverage function.';
+    description: 'Aggregated coverage statistics computed across listings and bids.';
     displayName: 'Catalogue Coverage';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,36 @@ export interface CatalogueCoverage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      cataloguedListings: $ObjectMetadata.Link<Listing, true>;
+      coverageRecord: $ObjectMetadata.Link<Listing, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AveragePriceMicros'
+       */
+      averagePriceMicros: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComputedAt'
+       */
+      computedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,21 +237,27 @@ export interface CatalogueCoverage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'OpenListings'
        */
       openListings: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResolvedBids'
+       *   display name: 'RepositoryAnchorId'
        */
-      resolvedBids: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotAt'
+       *   display name: 'ResolvedBids'
        */
-      snapshotAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      resolvedBids: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
