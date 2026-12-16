@@ -17,10 +17,10 @@ export namespace resolveBid {
       nullable: false;
       type: 'string';
     };
-    bidderDid: {
-      displayName: 'BidderDid';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,16 +53,28 @@ export namespace resolveBid {
       nullable: false;
       type: 'string';
     };
-    listingRef: {
-      displayName: 'ListingRef';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    resolvedAt: {
+      displayName: 'ResolvedAt';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     status: {
       displayName: 'Status';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -80,12 +92,12 @@ export namespace resolveBid {
   };
 
   /**
-   * Accept or reject a pending bid, updating listing status accordingly.
+   * Resolves a pending bid as accepted or rejected, updating the listing status accordingly.
    */
   export interface Params {
     readonly amountMicros: ActionParam.PrimitiveType<'string'>;
 
-    readonly bidderDid: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,9 +109,13 @@ export namespace resolveBid {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly listingRef: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resolvedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly status: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace resolveBid {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Accept or reject a pending bid, updating listing status accordingly.
+     * Resolves a pending bid as accepted or rejected, updating the listing status accordingly.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: resolveBid.Params,
@@ -124,28 +140,30 @@ export namespace resolveBid {
 }
 
 /**
- * Accept or reject a pending bid, updating listing status accordingly.
+ * Resolves a pending bid as accepted or rejected, updating the listing status accordingly.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} amountMicros
- * @param {ActionParam.PrimitiveType<"string">} bidderDid
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} listingRef
- * @param {ActionParam.PrimitiveType<"string">} [status]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} resolvedAt
+ * @param {ActionParam.PrimitiveType<"string">} status
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface resolveBid extends ActionDefinition<resolveBid.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'resolveBid';
-    description: 'Accept or reject a pending bid, updating listing status accordingly.';
+    description: 'Resolves a pending bid as accepted or rejected, updating the listing status accordingly.';
     displayName: 'Resolve Bid';
     modifiedEntities: {
       Bid: {

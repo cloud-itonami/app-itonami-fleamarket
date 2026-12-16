@@ -1,9 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Bid } from './Bid.js';
 import type { Seller } from './Seller.js';
+import type { Bid } from './Bid.js';
 import type { CatalogueCoverage } from './CatalogueCoverage.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,27 +21,37 @@ import type {
 
 export namespace Listing {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'closedAt'
     | 'createdAt'
-    | 'currencyCode'
     | 'description'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
     | 'priceMicros'
+    | 'repositoryAnchorId'
     | 'status'
     | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly bids: Bid.ObjectSet;
-    readonly coverageSnapshot: $SingleLinkAccessor<CatalogueCoverage>;
-    readonly seller: $SingleLinkAccessor<Seller>;
+    readonly bids: $SingleLinkAccessor<Bid>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly listings: $SingleLinkAccessor<Seller>;
+    readonly listingsRef4: $SingleLinkAccessor<CatalogueCoverage>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,12 +64,6 @@ export namespace Listing {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CurrencyCode'
-     */
-    readonly currencyCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -91,9 +97,21 @@ export namespace Listing {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PriceMicros'
      */
     readonly priceMicros: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +166,7 @@ export interface Listing extends $ObjectTypeDefinition {
     strictProps: Listing.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Listing';
-    description: 'A C2C flea-market listing (shuppin) published as an AT PDS record with decimal-string pricing in micros.';
+    description: 'A C2C flea-market listing record representing an item offered for sale or auction.';
     displayName: 'Listing';
     icon: {
       type: 'blueprint';
@@ -157,20 +175,28 @@ export interface Listing extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      bids: $ObjectMetadata.Link<Bid, true>;
-      coverageSnapshot: $ObjectMetadata.Link<CatalogueCoverage, false>;
-      seller: $ObjectMetadata.Link<Seller, false>;
+      bids: $ObjectMetadata.Link<Bid, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      listings: $ObjectMetadata.Link<Seller, false>;
+      listingsRef4: $ObjectMetadata.Link<CatalogueCoverage, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,12 +209,6 @@ export interface Listing extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CurrencyCode'
-       */
-      currencyCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,9 +242,21 @@ export interface Listing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PriceMicros'
        */
       priceMicros: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

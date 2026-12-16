@@ -19,20 +19,22 @@ import type {
 export namespace Bid {
   export type PropertyKeys =
     | 'amountMicros'
-    | 'bidderDid'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'listingRef'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resolvedAt'
     | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly bidder: $SingleLinkAccessor<Bidder>;
-    readonly listing: $SingleLinkAccessor<Listing>;
+    readonly bids: $SingleLinkAccessor<Bidder>;
+    readonly listingRecord: Listing.ObjectSet;
   }
 
   export interface Props {
@@ -45,9 +47,9 @@ export namespace Bid {
     /**
      *   property status: active
      *
-     *   display name: 'BidderDid'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bidderDid: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,9 +83,21 @@ export namespace Bid {
     /**
      *   property status: active
      *
-     *   display name: 'ListingRef'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly listingRef: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResolvedAt'
+     */
+    readonly resolvedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +146,7 @@ export interface Bid extends $ObjectTypeDefinition {
     strictProps: Bid.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Bid';
-    description: 'An offer (nyuusha) placed against an open listing, stored as an AT PDS record with FK to listing.';
+    description: 'A bid record placed by a bidder on an open listing.';
     displayName: 'Bid';
     icon: {
       type: 'blueprint';
@@ -141,14 +155,14 @@ export interface Bid extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      bidder: $ObjectMetadata.Link<Bidder, false>;
-      listing: $ObjectMetadata.Link<Listing, false>;
+      bids: $ObjectMetadata.Link<Bidder, false>;
+      listingRecord: $ObjectMetadata.Link<Listing, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -163,9 +177,9 @@ export interface Bid extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BidderDid'
+       *   display name: 'CanonicalTargetId'
        */
-      bidderDid: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,9 +213,21 @@ export interface Bid extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ListingRef'
+       *   display name: 'OntologyVerificationState'
        */
-      listingRef: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResolvedAt'
+       */
+      resolvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

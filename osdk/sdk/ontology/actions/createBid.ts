@@ -17,10 +17,10 @@ export namespace createBid {
       nullable: false;
       type: 'string';
     };
-    bidderDid: {
-      displayName: 'BidderDid';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -53,16 +53,28 @@ export namespace createBid {
       nullable: false;
       type: 'string';
     };
-    listingRef: {
-      displayName: 'ListingRef';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    resolvedAt: {
+      displayName: 'ResolvedAt';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     status: {
       displayName: 'Status';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -80,12 +92,12 @@ export namespace createBid {
   };
 
   /**
-   * Place a bid against an open listing, enforcing FK constraint to open status.
+   * Places a new bid on an open listing, enforcing foreign-key integrity to the listing.
    */
   export interface Params {
     readonly amountMicros: ActionParam.PrimitiveType<'string'>;
 
-    readonly bidderDid: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,9 +109,13 @@ export namespace createBid {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly listingRef: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resolvedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly status: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace createBid {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Place a bid against an open listing, enforcing FK constraint to open status.
+     * Places a new bid on an open listing, enforcing foreign-key integrity to the listing.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: createBid.Params,
@@ -124,28 +140,30 @@ export namespace createBid {
 }
 
 /**
- * Place a bid against an open listing, enforcing FK constraint to open status.
+ * Places a new bid on an open listing, enforcing foreign-key integrity to the listing.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} amountMicros
- * @param {ActionParam.PrimitiveType<"string">} bidderDid
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} listingRef
- * @param {ActionParam.PrimitiveType<"string">} [status]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} resolvedAt
+ * @param {ActionParam.PrimitiveType<"string">} status
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface createBid extends ActionDefinition<createBid.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'createBid';
-    description: 'Place a bid against an open listing, enforcing FK constraint to open status.';
+    description: 'Places a new bid on an open listing, enforcing foreign-key integrity to the listing.';
     displayName: 'Create Bid';
     modifiedEntities: {
       Bid: {

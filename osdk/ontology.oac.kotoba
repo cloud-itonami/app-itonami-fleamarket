@@ -6,98 +6,117 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-fleamarket")
   (:iri-base "https://itonami.cloud/ns/fleamarket-c2c-catalogue#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :fleamarket-c2c-catalogue/Listing
     (:extends [:kotoba/Resource])
-    (:implements [:fleamarket-c2c-catalogue/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :fleamarket-c2c-catalogue/entityId)
-    (:required [:fleamarket-c2c-catalogue/entityId :fleamarket-c2c-catalogue/title :fleamarket-c2c-catalogue/description :fleamarket-c2c-catalogue/priceMicros :fleamarket-c2c-catalogue/currencyCode :fleamarket-c2c-catalogue/status :fleamarket-c2c-catalogue/closedAt])
-    (:invariant "A listing must be in 'open' state to accept new bids; once closed, no further bids are permitted.")
-    (:meaning "governs the state machine of a listing from open through closed to resolved"))
+    (:required [:fleamarket-c2c-catalogue/entityId :fleamarket-c2c-catalogue/title :fleamarket-c2c-catalogue/description :fleamarket-c2c-catalogue/priceMicros :fleamarket-c2c-catalogue/status :fleamarket-c2c-catalogue/closedAt])
+    (:invariant "A listing must transition from open to closed or resolved; no reverse transition is permitted.")
+    (:meaning "governs the state transitions of a listing from open through closed"))
 
   (class :fleamarket-c2c-catalogue/Bid
     (:extends [:kotoba/Resource])
-    (:implements [:fleamarket-c2c-catalogue/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :fleamarket-c2c-catalogue/entityId)
-    (:required [:fleamarket-c2c-catalogue/entityId :fleamarket-c2c-catalogue/listingRef :fleamarket-c2c-catalogue/bidderDid :fleamarket-c2c-catalogue/amountMicros :fleamarket-c2c-catalogue/status])
-    (:invariant "Every bid must reference an existing listing in 'open' status; orphaned or stale references are rejected.")
-    (:meaning "enforces referential integrity between bids and their target listings"))
+    (:required [:fleamarket-c2c-catalogue/entityId :fleamarket-c2c-catalogue/amountMicros :fleamarket-c2c-catalogue/status :fleamarket-c2c-catalogue/resolvedAt])
+    (:invariant "Every bid must reference an open listing; bids on closed listings are rejected.")
+    (:meaning "enforces referential integrity between bids and their parent listings"))
 
   (class :fleamarket-c2c-catalogue/Seller
     (:extends [:kotoba/Resource])
-    (:implements [:fleamarket-c2c-catalogue/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :fleamarket-c2c-catalogue/entityId)
-    (:required [:fleamarket-c2c-catalogue/entityId :fleamarket-c2c-catalogue/displayName :fleamarket-c2c-catalogue/did :fleamarket-c2c-catalogue/joinedAt :fleamarket-c2c-catalogue/verified])
-    (:invariant "All price and amount fields must be decimal strings; float types are prohibited per AT Lexicon constraints.")
-    (:meaning "ensures price values are represented as decimal strings in micros without float loss"))
+    (:required [:fleamarket-c2c-catalogue/entityId :fleamarket-c2c-catalogue/displayName :fleamarket-c2c-catalogue/did :fleamarket-c2c-catalogue/registeredAt :fleamarket-c2c-catalogue/active])
+    (:invariant "All price fields must be valid decimal strings without floating-point representation.")
+    (:meaning "ensures price values are represented as decimal strings in micros"))
 
   (class :fleamarket-c2c-catalogue/Bidder
     (:extends [:kotoba/Resource])
-    (:implements [:fleamarket-c2c-catalogue/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :fleamarket-c2c-catalogue/entityId)
-    (:required [:fleamarket-c2c-catalogue/entityId :fleamarket-c2c-catalogue/displayName :fleamarket-c2c-catalogue/did :fleamarket-c2c-catalogue/registeredAt])
-    (:invariant "Only listing and bid records belong to this catalogue; escrow, shipping, and PII remain outside the governed boundary.")
-    (:meaning "separates the public catalogue domain from payment and fulfilment concerns"))
+    (:required [:fleamarket-c2c-catalogue/entityId :fleamarket-c2c-catalogue/displayName :fleamarket-c2c-catalogue/did :fleamarket-c2c-catalogue/registeredAt :fleamarket-c2c-catalogue/active])
+    (:invariant "An artifact with executionMode VALIDATE_AND_EXECUTE must carry a valid validationDigest.")
+    (:meaning "binds validation digests to execution modes for governed artifacts"))
 
   (class :fleamarket-c2c-catalogue/CatalogueCoverage
     (:extends [:kotoba/Resource])
-    (:implements [:fleamarket-c2c-catalogue/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :fleamarket-c2c-catalogue/entityId)
-    (:required [:fleamarket-c2c-catalogue/entityId :fleamarket-c2c-catalogue/totalListings :fleamarket-c2c-catalogue/openListings :fleamarket-c2c-catalogue/totalBids :fleamarket-c2c-catalogue/resolvedBids :fleamarket-c2c-catalogue/snapshotAt])
-    (:invariant "Every listing and bid entityId must conform to the did:web:fleamarket.etzhayyim.com pattern with the appropriate collection segment.")
-    (:meaning "binds each entity to its AT Protocol DID identity"))
+    (:required [:fleamarket-c2c-catalogue/entityId :fleamarket-c2c-catalogue/totalListings :fleamarket-c2c-catalogue/openListings :fleamarket-c2c-catalogue/totalBids :fleamarket-c2c-catalogue/resolvedBids :fleamarket-c2c-catalogue/averagePriceMicros :fleamarket-c2c-catalogue/computedAt])
+    (:invariant "Egress is denied by default and must be explicitly permitted per artifact.")
+    (:meaning "controls whether data egress is permitted under ADR-2608130100"))
 
-  (relation :fleamarket-c2c-catalogue/listingHasBid
-    (:from :fleamarket-c2c-catalogue/Listing)
-    (:to :fleamarket-c2c-catalogue/Bid)
-    (:foreign-key :fleamarket-c2c-catalogue/entityId))
-
-  (relation :fleamarket-c2c-catalogue/sellerPublishesListing
+  (relation :fleamarket-c2c-catalogue/listingBySeller
     (:from :fleamarket-c2c-catalogue/Seller)
     (:to :fleamarket-c2c-catalogue/Listing)
     (:foreign-key :fleamarket-c2c-catalogue/entityId))
 
-  (relation :fleamarket-c2c-catalogue/bidderPlacesBid
+  (relation :fleamarket-c2c-catalogue/bidOnListing
+    (:from :fleamarket-c2c-catalogue/Bid)
+    (:to :fleamarket-c2c-catalogue/Listing)
+    (:foreign-key :fleamarket-c2c-catalogue/entityId))
+
+  (relation :fleamarket-c2c-catalogue/bidByBidder
     (:from :fleamarket-c2c-catalogue/Bidder)
     (:to :fleamarket-c2c-catalogue/Bid)
     (:foreign-key :fleamarket-c2c-catalogue/entityId))
 
-  (relation :fleamarket-c2c-catalogue/catalogueContainsListing
+  (relation :fleamarket-c2c-catalogue/coverageOfCatalogue
     (:from :fleamarket-c2c-catalogue/CatalogueCoverage)
     (:to :fleamarket-c2c-catalogue/Listing)
     (:foreign-key :fleamarket-c2c-catalogue/entityId))
+
+  (cross-relation :fleamarket-c2c-catalogue/fleamarketC2cCatalogueToRepositoryAnchor
+    (:from :fleamarket-c2c-catalogue/Listing)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :fleamarket-c2c-catalogue/repositoryAnchorId))
+
+  (cross-relation :fleamarket-c2c-catalogue/fleamarketC2cCatalogueToCanonicalParent
+    (:from :fleamarket-c2c-catalogue/Listing)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :fleamarket-c2c-catalogue/canonicalTargetId))
 
   (action :fleamarket-c2c-catalogue/create-listing
     (:target :fleamarket-c2c-catalogue/Listing)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Publish a new listing record to the AT PDS catalogue with open status."))
+    (:meaning "Creates a new listing record with initial open status and validates seller ownership."))
 
   (action :fleamarket-c2c-catalogue/close-listing
     (:target :fleamarket-c2c-catalogue/Listing)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transition a listing from open to closed, preventing further bids."))
+    (:meaning "Closes an open listing, preventing further bids and marking it as closed."))
 
   (action :fleamarket-c2c-catalogue/create-bid
     (:target :fleamarket-c2c-catalogue/Bid)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Place a bid against an open listing, enforcing FK constraint to open status."))
+    (:meaning "Places a new bid on an open listing, enforcing foreign-key integrity to the listing."))
 
   (action :fleamarket-c2c-catalogue/resolve-bid
     (:target :fleamarket-c2c-catalogue/Bid)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Accept or reject a pending bid, updating listing status accordingly."))
+    (:meaning "Resolves a pending bid as accepted or rejected, updating the listing status accordingly."))
 
   (action :fleamarket-c2c-catalogue/compute-coverage
     (:target :fleamarket-c2c-catalogue/CatalogueCoverage)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Generate a coverage snapshot aggregating listing and bid counts."))
+    (:meaning "Computes aggregate coverage statistics across all listings and bids in the catalogue."))
 
 )

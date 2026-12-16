@@ -17,6 +17,8 @@ import type {
 
 export namespace Seller {
   export type PropertyKeys =
+    | 'active'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'did'
     | 'displayName'
@@ -24,16 +26,29 @@ export namespace Seller {
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'joinedAt'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verified';
+    | 'validationDigest';
 
   export interface Links {
-    readonly listings: Listing.ObjectSet;
+    readonly sellerRecord: Listing.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'Active'
+     */
+    readonly active: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,9 +94,21 @@ export namespace Seller {
     /**
      *   property status: active
      *
-     *   display name: 'JoinedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly joinedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,12 +121,6 @@ export namespace Seller {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Verified'
-     */
-    readonly verified: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +151,7 @@ export interface Seller extends $ObjectTypeDefinition {
     strictProps: Seller.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Seller';
-    description: 'A party who publishes listings on the flea-market catalogue.';
+    description: 'A registered seller who creates listings on the flea-market catalogue.';
     displayName: 'Seller';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,30 @@ export interface Seller extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      listings: $ObjectMetadata.Link<Listing, true>;
+      sellerRecord: $ObjectMetadata.Link<Listing, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'Active'
+       */
+      active: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,9 +229,21 @@ export interface Seller extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'JoinedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      joinedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,12 +256,6 @@ export interface Seller extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Verified'
-       */
-      verified: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.Seller';
     status: 'ACTIVE';

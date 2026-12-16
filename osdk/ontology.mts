@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-fleamarket under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objListing = defineObject({
   apiName: "Listing",
   displayName: "Listing",
   pluralDisplayName: "Listings",
-  description: "A C2C flea-market listing (shuppin) published as an AT PDS record with decimal-string pricing in micros.",
+  description: "A C2C flea-market listing record representing an item offered for sale or auction.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -93,13 +137,15 @@ export const objListing = defineObject({
     title: str(),
     description: str(),
     priceMicros: str(),
-    currencyCode: str(),
     status: str(),
     closedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,20 +155,22 @@ export const objBid = defineObject({
   apiName: "Bid",
   displayName: "Bid",
   pluralDisplayName: "Bids",
-  description: "An offer (nyuusha) placed against an open listing, stored as an AT PDS record with FK to listing.",
+  description: "A bid record placed by a bidder on an open listing.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    listingRef: str(),
-    bidderDid: str(),
     amountMicros: str(),
     status: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    resolvedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,7 +180,7 @@ export const objSeller = defineObject({
   apiName: "Seller",
   displayName: "Seller",
   pluralDisplayName: "Sellers",
-  description: "A party who publishes listings on the flea-market catalogue.",
+  description: "A registered seller who creates listings on the flea-market catalogue.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -140,12 +188,15 @@ export const objSeller = defineObject({
     entityId: str(),
     displayName: str(),
     did: str(),
-    joinedAt: ts(),
-    verified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registeredAt: ts(),
+    active: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -155,7 +206,7 @@ export const objBidder = defineObject({
   apiName: "Bidder",
   displayName: "Bidder",
   pluralDisplayName: "Bidders",
-  description: "A party who places bids on open listings.",
+  description: "A registered bidder who places bids on listings.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -164,10 +215,14 @@ export const objBidder = defineObject({
     displayName: str(),
     did: str(),
     registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    active: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -177,7 +232,7 @@ export const objCatalogueCoverage = defineObject({
   apiName: "CatalogueCoverage",
   displayName: "Catalogue Coverage",
   pluralDisplayName: "Catalogue Coverages",
-  description: "Aggregated statistics snapshot of the public catalogue computed by the coverage function.",
+  description: "Aggregated coverage statistics computed across listings and bids.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -187,19 +242,55 @@ export const objCatalogueCoverage = defineObject({
     openListings: int(),
     totalBids: int(),
     resolvedBids: int(),
-    snapshotAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    averagePriceMicros: str(),
+    computedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkListingHasBid = defineLink({
-  apiName: "listingHasBid",
+export const linkListingBySeller = defineLink({
+  apiName: "listingBySeller",
   one: {
+    object: objSeller,
+    metadata: {
+      apiName: "sellerRecord",
+      displayName: "sellerRecord",
+      pluralDisplayName: "sellerRecord",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objListing,
+    metadata: {
+      apiName: "listings",
+      displayName: "listings",
+      pluralDisplayName: "listings",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkBidOnListing = defineLink({
+  apiName: "bidOnListing",
+  one: {
+    object: objBid,
+    metadata: {
+      apiName: "listingRecord",
+      displayName: "listingRecord",
+      pluralDisplayName: "listingRecord",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
     object: objListing,
     metadata: {
       apiName: "bids",
@@ -208,92 +299,106 @@ export const linkListingHasBid = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objBid,
-    metadata: {
-      apiName: "listing",
-      displayName: "listing",
-      pluralDisplayName: "listing",
-      visibility: "NORMAL",
-    },
-  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSellerPublishesListing = defineLink({
-  apiName: "sellerPublishesListing",
-  one: {
-    object: objSeller,
-    metadata: {
-      apiName: "listings",
-      displayName: "listings",
-      pluralDisplayName: "listings",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objListing,
-    metadata: {
-      apiName: "seller",
-      displayName: "seller",
-      pluralDisplayName: "seller",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkBidderPlacesBid = defineLink({
-  apiName: "bidderPlacesBid",
+export const linkBidByBidder = defineLink({
+  apiName: "bidByBidder",
   one: {
     object: objBidder,
     metadata: {
-      apiName: "placedBids",
-      displayName: "placedBids",
-      pluralDisplayName: "placedBids",
+      apiName: "bidderRecord",
+      displayName: "bidderRecord",
+      pluralDisplayName: "bidderRecord",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objBid,
     metadata: {
-      apiName: "bidder",
-      displayName: "bidder",
-      pluralDisplayName: "bidder",
+      apiName: "bids",
+      displayName: "bids",
+      pluralDisplayName: "bids",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCatalogueContainsListing = defineLink({
-  apiName: "catalogueContainsListing",
+export const linkCoverageOfCatalogue = defineLink({
+  apiName: "coverageOfCatalogue",
   one: {
     object: objCatalogueCoverage,
     metadata: {
-      apiName: "cataloguedListings",
-      displayName: "cataloguedListings",
-      pluralDisplayName: "cataloguedListings",
+      apiName: "coverageRecord",
+      displayName: "coverageRecord",
+      pluralDisplayName: "coverageRecord",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objListing,
     metadata: {
-      apiName: "coverageSnapshot",
-      displayName: "coverageSnapshot",
-      pluralDisplayName: "coverageSnapshot",
+      apiName: "listingsRef4",
+      displayName: "listingsRef4",
+      pluralDisplayName: "listingsRef4",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "fleamarketC2cCatalogueToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "fleamarketC2cCatalogueGovernedRecords",
+      displayName: "fleamarketC2cCatalogueGovernedRecords",
+      pluralDisplayName: "fleamarketC2cCatalogueGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objListing,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "fleamarketC2cCatalogueToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "fleamarketC2cCatalogueDomainItems",
+      displayName: "fleamarketC2cCatalogueDomainItems",
+      pluralDisplayName: "fleamarketC2cCatalogueDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objListing,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionCreateListing = defineCreateObjectAction({
   objectType: objListing,
   apiName: "create-listing",
   displayName: "Create Listing",
-  description: "Publish a new listing record to the AT PDS catalogue with open status.",
+  description: "Creates a new listing record with initial open status and validates seller ownership.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -312,7 +417,7 @@ export const actionCloseListing = defineCreateObjectAction({
   objectType: objListing,
   apiName: "close-listing",
   displayName: "Close Listing",
-  description: "Transition a listing from open to closed, preventing further bids.",
+  description: "Closes an open listing, preventing further bids and marking it as closed.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -331,13 +436,13 @@ export const actionCreateBid = defineCreateObjectAction({
   objectType: objBid,
   apiName: "create-bid",
   displayName: "Create Bid",
-  description: "Place a bid against an open listing, enforcing FK constraint to open status.",
+  description: "Places a new bid on an open listing, enforcing foreign-key integrity to the listing.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    listingRef: reqStr(),
-    bidderDid: reqStr(),
     amountMicros: reqStr(),
+    status: reqStr(),
+    resolvedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -350,13 +455,13 @@ export const actionResolveBid = defineCreateObjectAction({
   objectType: objBid,
   apiName: "resolve-bid",
   displayName: "Resolve Bid",
-  description: "Accept or reject a pending bid, updating listing status accordingly.",
+  description: "Resolves a pending bid as accepted or rejected, updating the listing status accordingly.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    listingRef: reqStr(),
-    bidderDid: reqStr(),
     amountMicros: reqStr(),
+    status: reqStr(),
+    resolvedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -369,7 +474,7 @@ export const actionComputeCoverage = defineCreateObjectAction({
   objectType: objCatalogueCoverage,
   apiName: "compute-coverage",
   displayName: "Compute Coverage",
-  description: "Generate a coverage snapshot aggregating listing and bid counts.",
+  description: "Computes aggregate coverage statistics across all listings and bids in the catalogue.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),

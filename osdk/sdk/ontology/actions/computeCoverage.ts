@@ -11,6 +11,24 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace computeCoverage {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    averagePriceMicros: {
+      displayName: 'AveragePriceMicros';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    computedAt: {
+      displayName: 'ComputedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,23 +59,29 @@ export namespace computeCoverage {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     openListings: {
       displayName: 'OpenListings';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     resolvedBids: {
       displayName: 'ResolvedBids';
       multiplicity: false;
       nullable: true;
       type: 'integer';
-    };
-    snapshotAt: {
-      displayName: 'SnapshotAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     totalBids: {
       displayName: 'TotalBids';
@@ -86,9 +110,15 @@ export namespace computeCoverage {
   };
 
   /**
-   * Generate a coverage snapshot aggregating listing and bid counts.
+   * Computes aggregate coverage statistics across all listings and bids in the catalogue.
    */
   export interface Params {
+    readonly averagePriceMicros?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly computedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,11 +129,13 @@ export namespace computeCoverage {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly openListings: ActionParam.PrimitiveType<'integer'>;
 
-    readonly resolvedBids?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly snapshotAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly resolvedBids?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly totalBids: ActionParam.PrimitiveType<'integer'>;
 
@@ -117,7 +149,7 @@ export namespace computeCoverage {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Generate a coverage snapshot aggregating listing and bid counts.
+     * Computes aggregate coverage statistics across all listings and bids in the catalogue.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: computeCoverage.Params,
@@ -132,20 +164,24 @@ export namespace computeCoverage {
 }
 
 /**
- * Generate a coverage snapshot aggregating listing and bid counts.
+ * Computes aggregate coverage statistics across all listings and bids in the catalogue.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [averagePriceMicros]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [computedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} openListings
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} [resolvedBids]
- * @param {ActionParam.PrimitiveType<"timestamp">} [snapshotAt]
  * @param {ActionParam.PrimitiveType<"integer">} totalBids
  * @param {ActionParam.PrimitiveType<"integer">} totalListings
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -154,7 +190,7 @@ export namespace computeCoverage {
 export interface computeCoverage extends ActionDefinition<computeCoverage.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'computeCoverage';
-    description: 'Generate a coverage snapshot aggregating listing and bid counts.';
+    description: 'Computes aggregate coverage statistics across all listings and bids in the catalogue.';
     displayName: 'Compute Coverage';
     modifiedEntities: {
       CatalogueCoverage: {

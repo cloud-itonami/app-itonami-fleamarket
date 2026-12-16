@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-fleamarket
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.fleamarketc2ccatalogue.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-fleamarket")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "MIGRATION-TODO.md")
+    (:md/role :doc)
+    (:md/bytes 581)
+    (:md/sha256 "8013fa27dc5383a98934ea1966de05f0edeeb3b454bad204a7b50a929b6a35d4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 8870)
+    (:md/sha256 "994015d522442f5a4619bccd64cc9814943c9c960dcb9e82d795f4db1dd96785"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "appview/README.md")
+    (:md/role :readme)
+    (:md/bytes 478)
+    (:md/sha256 "d4167189d698a9d8a9f9724c184985b45189858ad4542d161cd028b1368df892"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 18119)
+    (:md/sha256 "694a0211f72aab098fbbfeeb98580154ff43c3a2904f3ec98a7dc09802f3781d"))
+
+)
